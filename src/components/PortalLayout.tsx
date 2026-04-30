@@ -2,6 +2,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Calendar, FileText, Pill, Receipt, Stethoscope, User, LogOut } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
+import { ChatAssistant } from "./ChatAssistant";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ReactNode } from "react";
@@ -73,6 +74,7 @@ export const PortalLayout = ({ children }: { children: ReactNode }) => {
         </header>
         <main className="flex-1 p-6 md:p-8 overflow-x-hidden">{children}</main>
       </div>
+      <ChatAssistant />
     </div>
   );
 };
