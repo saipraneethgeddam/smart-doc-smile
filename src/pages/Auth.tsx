@@ -15,7 +15,10 @@ const signUpSchema = z.object({
   email: z.string().trim().email("Invalid email").max(255),
   password: z.string().min(6, "At least 6 characters").max(72),
 });
-const signInSchema = signUpSchema.pick({ email: true, password: true });
+const signInSchema = z.object({
+  email: z.string().trim().email("Invalid email").max(255),
+  password: z.string().min(1, "Password required").max(72),
+});
 
 const Auth = () => {
   const [params, setParams] = useSearchParams();
