@@ -21,11 +21,49 @@ export const ChatAssistant = () => {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [loading, setLoading] = useState(false);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = "";
+      audioRef.current = null;
+    }
+    setSpeakingIdx(null);
+  };
+
+  const speak = async (text: string, idx: number) => {
+    stopAudio();
+    if (!text.trim()) return;
+    setSpeakingIdx(idx);
+    try {
+      const { data, error } = await supabase.functions.invoke("text-to-speech", {
+        body: { text },
+      });
+      if (error) throw error;
+      // invoke returns a Blob for audio/mpeg responses
+      const blob = data instanceof Blob ? data : new Blob([data], { type: "audio/mpeg" });
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = () => setSpeakingIdx(null);
+      audio.onerror = () => setSpeakingIdx(null);
+      await audio.play();
+    } catch (e) {
+      console.error("TTS error", e);
+      toast.error("Could not play voice");
+      setSpeakingIdx(null);
+    }
+  };
+
+  useEffect(() => () => stopAudio(), []);
 
   const send = async (text: string) => {
     const trimmed = text.trim();
