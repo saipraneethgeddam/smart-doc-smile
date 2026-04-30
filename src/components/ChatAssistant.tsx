@@ -137,6 +137,10 @@ export const ChatAssistant = () => {
       toast.error("Something went wrong.");
     } finally {
       setLoading(false);
+      if (autoSpeak && assistantText.trim()) {
+        const finalIdx = next.length; // assistant message index
+        speak(assistantText, finalIdx);
+      }
     }
   };
 
