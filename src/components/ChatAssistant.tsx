@@ -74,6 +74,7 @@ export const ChatAssistant = () => {
     setMessages(next);
     setInput("");
     setLoading(true);
+    let assistantText = "";
 
     try {
       const resp = await fetch(CHAT_URL, {
@@ -96,7 +97,6 @@ export const ChatAssistant = () => {
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let assistantText = "";
       let done = false;
 
       setMessages(prev => [...prev, { role: "assistant", content: "" }]);
